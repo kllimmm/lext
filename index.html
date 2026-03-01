@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal Daily Planner</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4fc3f7">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <header class="dashboard-header">
+        <div class="container">
+            <div class="header-top-row">
+                <button id="theme-toggle" class="btn-icon" title="Toggle Dark Mode">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </button>
+                <div class="header-center-controls">
+                    <button id="phantom-toggle" class="btn-icon" title="Phantom Mode (Focus)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </button>
+                    <div class="streak-badge" id="streak-badge" title="Team Chemistry">
+                        <div>🔥 <span id="streak-count">0</span></div>
+                        <span class="streak-rank" id="streak-rank">Bench Player</span>
+                    </div>
+                    <button id="settings-toggle" class="btn-icon" title="Settings & Backup">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </button>
+                </div>
+                <button id="search-toggle" class="btn-icon" title="Search Tasks">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </button>
+            </div>
+            
+            <div id="search-bar-container" class="search-bar-container" style="display: none;">
+                <input type="text" id="search-input" placeholder="Search tasks...">
+                <button id="close-search" class="btn-icon">✕</button>
+            </div>
+
+            <div class="header-content">
+                <div class="date-info">
+                    <p id="dynamic-greeting" class="welcome-user">Hello, Alexis Lachica</p>
+                    <h1 id="current-date">Saturday, Feb 28, 2026</h1>
+                    <p id="progress-text">0% completed</p>
+                </div>
+                <div class="progress-bar-container">
+                    <div id="progress-bar" class="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="view-today" class="view active">
+            <section class="overview-section">
+                <h2>Up Next</h2>
+                <div id="next-task-container" class="task-list"></div>
+            </section>
+        </div>
+
+        <div id="view-categories" class="view">
+            <div id="categories-container"></div>
+        </div>
+
+        <div id="view-stats" class="view">
+            <section class="card">
+                <div class="archive-header">
+                    <h2>Observation (Analytics)</h2>
+                </div>
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <span class="stat-value" id="stat-completion-rate">0%</span>
+                        <span class="stat-label">Completion Rate</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="stat-total-completed">0</span>
+                        <span class="stat-label">Tasks Done</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value" id="stat-best-day">-</span>
+                        <span class="stat-label">Best Day</span>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>Zone Efficiency</h3>
+                    <p>Your "High-Presence" hours based on completed shadow tasks.</p>
+                    <div id="zone-chart" class="zone-chart"></div>
+                    <div class="zone-periods">
+                        <span>Morning</span>
+                        <span>Afternoon</span>
+                        <span>Evening</span>
+                        <span>Night</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="view-archive" class="view">
+            <section class="card">
+                <div class="archive-header">
+                    <h2>Completed Tasks</h2>
+                    <button class="btn-text" onclick="clearCompleted()">Clear All</button>
+                </div>
+                <div class="task-list" id="list-completed"></div>
+            </section>
+        </div>
+        
+        <div id="view-search" class="view">
+            <section class="card">
+                <div class="archive-header">
+                    <h2>Search Results</h2>
+                </div>
+                <div class="task-list" id="list-search-results"></div>
+            </section>
+        </div>
+    </main>
+
+    <button id="fab-main" class="fab">+</button>
+    <button id="phantom-exit-btn" class="phantom-exit-btn">Exit Shadow Mode</button>
+
+    <nav class="bottom-nav">
+        <div class="nav-links">
+            <button class="nav-item active" onclick="switchTab('today')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span>Today</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('categories')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                <span>Lists</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('stats')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                <span>Stats</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('archive')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+                <span>Archive</span>
+            </button>
+        </div>
+    </nav>
+
+    <div id="choice-modal" class="modal">
+        <div class="modal-content seirin-border">
+            <h3>New Playbook Entry</h3>
+            <div class="modal-actions">
+                <button id="choice-add-task" class="btn-primary">🏀 New Task (Shadow)</button>
+                <button id="choice-add-category" class="btn-primary" style="background-color: var(--accent-red);">📋 New List (Team)</button>
+                <button id="close-choice-btn" class="btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal">
+        <div class="modal-content seirin-border">
+            <h3 style="margin-bottom: 5px;">Alexis Settings</h3>
+            <p style="text-align: center; color: var(--text-secondary); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 20px;">
+                Seirin High • Jersey #11
+            </p>
+            
+            <div class="modal-actions">
+                <div class="settings-item">
+                    <span class="modal-label" style="margin-bottom: 0; font-weight: 600;">🔇 Silent Presence (Mute)</span>
+                    <label class="switch">
+                        <input type="checkbox" id="mute-sounds">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div style="margin-top: 15px; display: flex; flex-direction: column; gap: 10px;">
+                    <button id="btn-backup" class="btn-primary">🏀 Backup Strategy (Export)</button>
+                    <button id="btn-restore" class="btn-primary" style="background-color: var(--text-secondary);">🏀 Restore Playbook (Import)</button>
+                </div>
+
+                <p style="margin-top: 20px; font-size: 0.75rem; color: var(--text-secondary); text-align: center; font-style: italic;">
+                    "I am a shadow. But a shadow will become darker if the light is stronger."
+                </p>
+
+                <input type="file" id="file-restore" style="display: none;" accept=".json">
+                <button id="close-settings-btn" class="btn-secondary" style="margin-top: 10px;">Back to Court</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="category-modal" class="modal">
+        <div class="modal-content seirin-border">
+            <h3>New Team List</h3>
+            <form id="category-form">
+                <div class="form-group">
+                    <input type="text" id="category-name" placeholder="List Name" required>
+                </div>
+                <div class="form-group">
+                    <label class="modal-label">Choose Icon or Type Emoji</label>
+                    <div class="icon-selector" id="icon-selector" style="margin-bottom: 10px;">
+                        <button type="button" class="icon-btn selected" data-icon="📝">📝</button>
+                        <button type="button" class="icon-btn" data-icon="🏀">🏀</button>
+                        <button type="button" class="icon-btn" data-icon="📚">📚</button>
+                        <button type="button" class="icon-btn" data-icon="💻">💻</button>
+                        <button type="button" class="icon-btn" data-icon="💪">💪</button>
+                        <button type="button" class="icon-btn" data-icon="☕">☕</button>
+                    </div>
+                    <input type="text" id="category-emoji-input" placeholder="Type custom emoji here..." maxlength="2" style="text-align: center; font-size: 1.2rem; padding: 8px;">
+                    <input type="hidden" id="category-icon" value="📝">
+                </div>
+                <div class="form-group">
+                    <label class="modal-label">Theme Color</label>
+                    <div class="color-selector" id="color-selector">
+                        <button type="button" class="color-btn selected" data-color="#4fc3f7" style="background: #4fc3f7;" title="Kuroko Blue"></button>
+                        <button type="button" class="color-btn" data-color="#e53935" style="background: #e53935;" title="Seirin Red"></button>
+                        <button type="button" class="color-btn" data-color="#fdd835" style="background: #fdd835;" title="Kise Yellow"></button>
+                        <button type="button" class="color-btn" data-color="#43a047" style="background: #43a047;" title="Midorima Green"></button>
+                        <button type="button" class="color-btn" data-color="#1a237e" style="background: #1a237e;" title="Aomine Navy"></button>
+                        <button type="button" class="color-btn" data-color="#7b1fa2" style="background: #7b1fa2;" title="Murasakibara Purple"></button>
+                        <button type="button" class="color-btn" data-color="#b71c1c" style="background: #b71c1c;" title="Akashi Crimson"></button>
+                    </div>
+                    <input type="hidden" id="category-color" value="#4fc3f7">
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">Create List</button>
+                    <button type="button" id="close-category-btn" class="btn-secondary">Dismiss</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="task-modal" class="modal">
+        <div class="modal-content seirin-border">
+            <h3>New Shadow Task</h3>
+            <form id="task-form">
+                <input type="hidden" id="task-id">
+                <div class="form-group">
+                    <input type="text" id="task-text" placeholder="Task Description" required autofocus>
+                </div>
+                <div class="form-group">
+                    <textarea id="task-notes" placeholder="Notes or Links (optional)" rows="3"></textarea>
+                </div>
+                <div class="form-group row-group">
+                    <div style="flex: 1;">
+                        <input type="date" id="task-date" required>
+                    </div>
+                    <div style="flex: 1;">
+                        <input type="time" id="task-time">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <select id="task-category" required></select>
+                </div>
+                <div class="form-group row-group">
+                    <div style="flex: 1;">
+                        <label class="modal-label">Repeat</label>
+                        <select id="task-repeat">
+                            <option value="">No Repeat</option>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group priority-toggle">
+                    <label>
+                        <input type="checkbox" id="task-priority"> ⭐ High Priority
+                    </label>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">Save Task</button>
+                    <button type="button" id="close-task-btn" class="btn-secondary">Dismiss</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="modal" style="z-index: 5000;">
+        <div class="modal-content seirin-border">
+            <h3 id="confirm-title">Confirm Play</h3>
+            <p id="confirm-message" style="text-align: center; margin: 20px 0; color: var(--text-secondary); font-weight: 500;"></p>
+            <div class="modal-actions">
+                <button id="confirm-yes" class="btn-primary">Confirm</button>
+                <button id="confirm-no" class="btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(reg => console.log('Service Worker registered.'))
+                    .catch(err => console.log('Service Worker registration failed: ', err));
+            });
+        }
+    </script>
+</body>
+</html>
